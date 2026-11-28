@@ -9,6 +9,7 @@ import TopMenu, { applyFontSize } from "./top-menu/TopMenu.jsx";
 import TalkTrackDialog from "./talk-track/TalkTrackDialog.jsx";
 import talkMd from "../../docs/talk-track.md?raw";
 import { get, post } from "./lib/api.js";
+import ModeModal from "./mode-modal/ModeModal.jsx";
 
 const VERSION = (() => { try { return JSON.parse(fs.readFileSync(new URL("../../package.json", import.meta.url), "utf8")).version || null; } catch { return null; } })();
 
@@ -19,12 +20,16 @@ const store = {
 };
 const UNVERIFIED = "The request and response shapes follow an earlier internal integration and are UNVERIFIED against PingOne's documentation.";
 
-// The banner says the same mode as the header toggle, on every page and in presenter mode.
-export function bannerText(mode, liveConfigured) {
-  if (mode === "mock") return `MOCK mode, simulated. The built-in Mock engine answers inside this app. It is not PingOne Authorize, and nothing leaves this machine. ${UNVERIFIED}`;
-  if (liveConfigured === null) return "LIVE mode. Checking whether Live is set up. Nothing is sent until it is.";
-  if (!liveConfigured) return "LIVE mode, not set up. Nothing is sent: open Settings to connect your own PingOne environment or an on-prem PingAuthorize. No call leaves this machine until you do.";
-  return `LIVE mode, owner-run. Decisions go only to the PingOne hosts for your region, or the PingAuthorize URL you set up on Settings, and to no other host. The answers are real. ${UNVERIFIED}`;
+// The Real-or-mock modal (shared mode-modal) says the same mode as the header toggle. Live maps to the modal's REAL.
+// The request-shape hedge stays in both lines: this page has no other persistent UNVERIFIED label.
+export function modeLines(liveConfigured) {
+  const real = liveConfigured === null ? "Checking whether Live is set up. Nothing is sent until it is."
+    : !liveConfigured ? "Live is not set up. Nothing is sent: open Settings to connect your own PingOne environment or an on-prem PingAuthorize. No call leaves this machine until you do."
+    : `Owner-run. Decisions go only to the PingOne hosts for your region, or the PingAuthorize URL you set up on Settings, and to no other host. The answers are real. ${UNVERIFIED}`;
+  return {
+    mock: `The built-in Mock engine answers inside this app. It is not PingOne Authorize, and nothing leaves this machine. ${UNVERIFIED}`,
+    real,
+  };
 }
 
 export default function App() {
@@ -123,7 +128,6 @@ export default function App() {
         </TopMenu>
       </header>
       <main id="main" className="page" tabIndex={-1} key={epoch}>
-        <p className="banner" role="note" data-state={mode === "live" ? "live" : "mock"} data-testid="banner">{bannerText(mode, liveConfigured)}</p>
         <div>
           {page === "console" && <Console mode={mode} goSettings={() => setPage("settings")} />}
           {page === "settings" && <Settings onSaved={() => { loadConfig(); loadInfo(); }} />}
@@ -133,6 +137,7 @@ export default function App() {
 
       </main>
       <p className="sr-only" role="status">{resetNote}</p>
+      <ModeModal mode={mode === "live" ? "real" : "mock"} lines={modeLines(liveConfigured)} storageKey="p1az-mode" />
     </div>
   );
 }

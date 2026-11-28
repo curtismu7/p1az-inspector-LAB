@@ -10,7 +10,7 @@ Catalog: B2 (a stand-in: the shelf catalog has no exact row for this app, and B2
 
 - **Mock mode (default):** a small rule set built into this app answers in PingOne's shape (amount limit, step-up for large withdrawals, consent for transfers, MCP tool deny and human-approval lists; the rules are in `server/src/mockEngine.js`). It works offline with no setup. It is not PingOne Authorize, and every call says Mock answered.
 - **Live mode (owner-run):** the same request goes to a decision service you own: a PingOne environment (a worker token, then `/decisionEndpoints/{id}`) or an on-prem PingAuthorize in Docker (`POST <url>/governance/pap/alpha/policy/<policyId>/decision`, no token). The app may reach only the PingOne hosts for your region (the token host, then the API host) or the on-prem URL you typed, and nothing else.
-- The simulation banner on every page says which mode is on. The request and response shapes follow an earlier internal integration and are **UNVERIFIED** against PingOne's documentation; the on-prem call has only been checked against a stand-in mock, not a real PingAuthorize.
+- When the page opens, a short **MOCK** or **REAL** pop-up says which mode is on (it comes back only when the mode changes). The request and response shapes follow an earlier internal integration and are **UNVERIFIED** against PingOne's documentation; the on-prem call has only been checked against a stand-in mock, not a real PingAuthorize.
 
 ## Run from a clone
 
@@ -60,10 +60,10 @@ If the port is taken:
 
 ## Mock and live modes
 
-The header has a **Mock / Live** toggle on every page (Console, Settings, How it fits), also in presenter mode. It shows the current mode (`Mode: mock` or `Mode: live`), and the banner says the same mode. The choice is remembered in the browser; Mock is the default.
+The header has a **Mock / Live** toggle on every page (Console, Settings, How it fits), also in presenter mode. It shows the current mode (`Mode: mock` or `Mode: live`), and the pop-up says the same mode. The choice is remembered in the browser; Mock is the default.
 
 - **Mock** answers inside this app. Nothing leaves the machine: a netguard (`server/src/netguard.js`) refuses every non-loopback socket, DNS lookup, fetch and UDP send, with a self-test and a test that a whole default session makes zero attempts.
-- **Live** is refused until it is set up: with no connection saved, Send is disabled, the banner says "not set up", and the server answers 400 `not_configured` without touching the network. Once set up, a Live call takes a short-lived permit for each host it is about to call, one at a time, and gives it back when the answer arrives. For the PingOne cloud path that is the token host for your region (`auth.pingone.<region>`) and then the API host (`api.pingone.<region>`); for on-prem it is the one URL you typed. No other host is ever reachable. The optional PingOne base URL setting must be loopback (a stand-in server on this machine), so the secret cannot be sent to a pasted remote URL.
+- **Live** is refused until it is set up: with no connection saved, Send is disabled, the pop-up says "not set up", and the server answers 400 `not_configured` without touching the network. Once set up, a Live call takes a short-lived permit for each host it is about to call, one at a time, and gives it back when the answer arrives. For the PingOne cloud path that is the token host for your region (`auth.pingone.<region>`) and then the API host (`api.pingone.<region>`); for on-prem it is the one URL you typed. No other host is ever reachable. The optional PingOne base URL setting must be loopback (a stand-in server on this machine), so the secret cannot be sent to a pasted remote URL.
 - **The on-prem URL is the one address you type that the server will fetch.** It accepts any `http://` or `https://` address without a user name or password, including a private, link-local or other internal one, and the reply to a successful decision is shown in the call detail. Only a person on this machine can save it or trigger the call (writes need a same-origin request and a loopback Host header), and it is a Live-only opt-in. Enter only a PingAuthorize you own.
 - Every call in the list says which engine answered. Live decisions are real calls: use your own environment. CI and the tests never reach a real PingOne or PingAuthorize.
 - The Console's deliberate 4xx answers (for example Live before it is set up) show as console messages in the browser.
@@ -77,7 +77,7 @@ npm run reset    # clears the call log of the running app; saved settings are ke
 npm run smoke    # health, one Mock decision, the call log and Reset against the running app (Mock only)
 ```
 
-`GET /api/health` answers `demo-health/1` (public, GET only, no detail). `POST /api/reset` and the header's **Reset session** button clear the call log and put the diagram boxes back in place (the page remounts). The script cannot move boxes in a browser, so only the button restores box positions. Presenter mode (P, or the Presenter button; Esc leaves it) keeps the banner and the toggle on screen. The talk track is `docs/talk-track.md`, generated from `content/stories.json` (`npm run talk-track`).
+`GET /api/health` answers `demo-health/1` (public, GET only, no detail). `POST /api/reset` and the header's **Reset session** button clear the call log and put the diagram boxes back in place (the page remounts). The script cannot move boxes in a browser, so only the button restores box positions. Presenter mode (P, or the Presenter button; Esc leaves it) keeps the toggle and the mode badge on screen. The talk track is `docs/talk-track.md`, generated from `content/stories.json` (`npm run talk-track`).
 
 ## Docker (optional)
 

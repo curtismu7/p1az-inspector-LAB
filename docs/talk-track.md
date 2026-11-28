@@ -2,8 +2,8 @@
 
 Generated from `content/stories.json` by `npm run talk-track`. Do not edit by hand.
 
-Press P (or the Presenter button) for presenter mode: larger text, the Mock / Live toggle and the simulation banner stay on screen. Esc leaves it.
-Say which mode you are in before you start: the header and the banner both show it. Mock is simulated; Live is owner-run against your own PingOne environment or PingAuthorize.
+Press P (or the Presenter button) for presenter mode: larger text, the Mock / Live toggle and the mode badge stay on screen. Esc leaves it.
+Say which mode you are in before you start: the opening MOCK or REAL pop-up and the header both show it. Mock is simulated; Live is owner-run against your own PingOne environment or PingAuthorize.
 
 ## S01. Ask
 

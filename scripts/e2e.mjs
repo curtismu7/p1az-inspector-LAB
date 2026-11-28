@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Real-browser run of the host-run app with a temp DATA_DIR and a STANDALONE_ENV that does not exist (your real ~/Development/.env and
-// ~/.p1az-inspector are never touched). Drives Mock sends, the Mock / Live toggle and banner, the Live gate, Settings (secret never
+// ~/.p1az-inspector are never touched). Drives Mock sends, the Mock / Live toggle and mode modal, the Live gate, Settings (secret never
 // echoed), the diagram. Live PingOne is NOT called here: no network, no tenant. Screenshots go to .data/e2e-screenshots (git-ignored). Not run by CI.
 //   npm run build   (once; the server serves web/dist)      npm run e2e
 import { spawn } from 'node:child_process';
@@ -39,6 +39,14 @@ try {
   browser = await chromium.launch({ executablePath: process.env.P1AZ_E2E_CHROMIUM || undefined }); // optional: a Chromium you already have
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await page.goto(base);
+  // The Real-or-mock modal opens first (required: it blocks clicks until closed); it says MOCK, and no old banner is on the page.
+  await page.getByTestId('mode-modal').waitFor();
+  check((await page.getByTestId('mode-modal').getAttribute('data-mode')) === 'mock' && /MOCK/.test(await page.getByTestId('mode-modal').innerText()), 'Mock: the modal says MOCK');
+  check((await page.getByTestId('banner').count()) === 0, 'Mock: there is no simulation banner');
+  await page.getByTestId('mode-modal-ok').click();
+  await page.reload();
+  await page.getByTestId('mode').waitFor();
+  check((await page.getByTestId('mode-modal').count()) === 0, 'Mock: after Got it, a reload in the same session shows no modal');
 
   await page.getByRole('button', { name: 'Send' }).click();
   await page.getByTestId('detail').getByText('Consent needed').first().waitFor();
@@ -49,7 +57,7 @@ try {
   check((await page.getByTestId('detail').innerText()).includes('Transaction Denied'), 'Mock: 5000 is denied with the statement');
   await page.screenshot({ path: path.join(shots, 'console-mock.png') });
 
-  check((await page.getByTestId('banner').innerText()).startsWith('MOCK mode'), 'Mock: the banner says MOCK');
+  check((await page.getByTestId('mode').innerText()) === 'Mode: mock', 'Mock: the header says Mode: mock');
   // The Live gate: until Settings is filled in, Live is disabled and its title says why; the page stays in Mock.
   // The shared TopMenu: Live (Real) is a disabled option whose title says why, until Settings is filled in.
   const live = page.getByTestId('mode-real');
@@ -68,9 +76,11 @@ try {
   const own = path.join(work, 'own', 'settings.json');
   check((fs.statSync(own).mode & 0o777) === 0o600, 'Settings: the settings file is owner-only (600)');
   await page.getByTestId('mode-select').selectOption('real');
-  await page.getByText(/^LIVE mode, owner-run\./).waitFor();
+  await page.locator('[data-testid="mode-modal"][data-mode="real"]').waitFor();
+  check(/Owner-run\./.test(await page.getByTestId('mode-modal').innerText()), 'Settings: switching to Live shows the REAL modal');
+  await page.getByTestId('mode-modal-ok').click();
   check((await page.getByTestId('mode').innerText()) === 'Mode: live', 'Settings: after saving, Live can be chosen and the header shows it');
-  check(true, 'Settings: after saving, the banner says Live is set up');
+  check(true, 'Settings: after saving, the modal says Live is set up (owner-run)');
   await page.getByTestId('mode-select').selectOption('mock');
   await page.screenshot({ path: path.join(shots, 'settings.png') });
 
