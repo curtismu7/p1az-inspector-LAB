@@ -129,7 +129,7 @@ describe("Mock / Live toggle and the Real-or-mock modal (rules 1 and 2, owner 20
     expect(screen.getByTestId("mode")).toHaveTextContent("Mode: live");
     // Cloud Live reaches two PingOne hosts in turn (token, then API), so the line must not claim "the one" host.
     expect(modal()).toHaveTextContent(/only to the PingOne hosts for your region, or to the PingAuthorize URL or loopback base URL you saved on Settings/);
-    expect(modal()).toHaveTextContent(/a Mock Authorize you point it at is still a simulation/);
+    expect(modal()).toHaveTextContent(/A Mock Authorize you point it at is still a simulation/);
     expect(modal()).not.toHaveTextContent(/The answers are real\./);
     expect(modal()).not.toHaveTextContent(/the one PingOne environment/);
     expect(modal()).toHaveTextContent(/UNVERIFIED against PingOne's documentation/);

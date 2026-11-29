@@ -18,7 +18,7 @@ const store = {
   read(k) { try { return localStorage.getItem(k); } catch { return null; } },
   write(k, v) { try { localStorage.setItem(k, v); } catch { /* storage may be blocked */ } },
 };
-const UNVERIFIED = "The request and response shapes follow an earlier internal integration and are UNVERIFIED against PingOne's documentation.";
+const UNVERIFIED = "Request and response shapes are UNVERIFIED against PingOne's documentation.";
 
 // The Real-or-mock modal (shared mode-modal) says the same mode as the header toggle, and shows nothing until /api/info has answered (mode={null}).
 // Live maps to the modal's REAL. Live is not always PingOne: Settings can point it at a loopback base URL or any PingAuthorize URL, for example the Mock
@@ -27,7 +27,7 @@ const UNVERIFIED = "The request and response shapes follow an earlier internal i
 export function modeLines(liveConfigured) {
   const real = liveConfigured === null ? "Checking whether Live is set up. Nothing is sent until it is."
     : !liveConfigured ? "Live is not set up. Nothing is sent: open Settings to connect your own PingOne environment or an on-prem PingAuthorize. No call leaves this machine until you do."
-    : `Owner-run. Decisions go only to the PingOne hosts for your region, or to the PingAuthorize URL or loopback base URL you saved on Settings, and to no other host. The answers are as real as what sits at that address: a Mock Authorize you point it at is still a simulation. ${UNVERIFIED}`;
+    : `Owner-run. Decisions go only to the PingOne hosts for your region, or to the PingAuthorize URL or loopback base URL you saved on Settings, and to no other host. A Mock Authorize you point it at is still a simulation. ${UNVERIFIED}`;
   return {
     mock: `The built-in Mock engine answers inside this app. It is not PingOne Authorize, and nothing leaves this machine. ${UNVERIFIED}`,
     real,
