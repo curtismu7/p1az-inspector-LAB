@@ -155,6 +155,12 @@ describe("On-prem connection", () => {
     expect(screen.getByRole("button", { name: "Send" })).toBeEnabled();
   });
 
+  it("Console: Live with a loopback base URL says it is not PingOne itself", async () => {
+    settings = { ...settings, configured: true, connection: "cloud", baseUrl: "http://127.0.0.1:4850/pingone", environmentId: "e", clientId: "c", endpointId: "x" };
+    render(<Console mode="live" goSettings={() => {}} />);
+    expect(await screen.findByText("Calls the loopback base URL you saved on Settings, not PingOne itself.")).toBeInTheDocument();
+  });
+
   it("Console shows Mock by default and sends mode mock", async () => {
     render(<Console goSettings={() => {}} />);
     expect(screen.getByText("Built-in policy, no PingOne needed.")).toBeInTheDocument();

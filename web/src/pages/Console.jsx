@@ -108,7 +108,7 @@ export default function Console({ mode = "mock", goSettings }) {
 
       <div className="panel panel--row">
         <Engine mode={mode} />
-        <span className="muted">{mode === "mock" ? "Built-in policy, no PingOne needed." : settings?.configured ? (settings.connection === "onprem" ? "Calls your on-prem PingAuthorize." : "Calls your PingOne environment.") : "Not set up yet."}</span>
+        <span className="muted">{mode === "mock" ? "Built-in policy, no PingOne needed." : settings?.configured ? (settings.connection === "onprem" ? "Calls your on-prem PingAuthorize." : settings.baseUrl ? "Calls the loopback base URL you saved on Settings, not PingOne itself." : "Calls your PingOne environment.") : "Not set up yet."}</span>
         {mode === "live" && settings?.configured && (
           <label className="inline">Decision endpoint{" "}
             <select value={endpointId} onChange={(e) => setEndpointId(e.target.value)} aria-label="Decision endpoint">

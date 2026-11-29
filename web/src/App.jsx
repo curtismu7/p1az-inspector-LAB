@@ -20,12 +20,14 @@ const store = {
 };
 const UNVERIFIED = "The request and response shapes follow an earlier internal integration and are UNVERIFIED against PingOne's documentation.";
 
-// The Real-or-mock modal (shared mode-modal) says the same mode as the header toggle. Live maps to the modal's REAL.
+// The Real-or-mock modal (shared mode-modal) says the same mode as the header toggle, and shows nothing until /api/info has answered (mode={null}).
+// Live maps to the modal's REAL. Live is not always PingOne: Settings can point it at a loopback base URL or any PingAuthorize URL, for example the Mock
+// Authorize lab, which is a local simulation. The REAL line says so.
 // The request-shape hedge stays in both lines: this page has no other persistent UNVERIFIED label.
 export function modeLines(liveConfigured) {
   const real = liveConfigured === null ? "Checking whether Live is set up. Nothing is sent until it is."
     : !liveConfigured ? "Live is not set up. Nothing is sent: open Settings to connect your own PingOne environment or an on-prem PingAuthorize. No call leaves this machine until you do."
-    : `Owner-run. Decisions go only to the PingOne hosts for your region, or the PingAuthorize URL you set up on Settings, and to no other host. The answers are real. ${UNVERIFIED}`;
+    : `Owner-run. Decisions go only to the PingOne hosts for your region, or to the PingAuthorize URL or loopback base URL you saved on Settings, and to no other host. The answers are as real as what sits at that address: a Mock Authorize you point it at is still a simulation. ${UNVERIFIED}`;
   return {
     mock: `The built-in Mock engine answers inside this app. It is not PingOne Authorize, and nothing leaves this machine. ${UNVERIFIED}`,
     real,
@@ -137,7 +139,7 @@ export default function App() {
 
       </main>
       <p className="sr-only" role="status">{resetNote}</p>
-      <ModeModal mode={mode === "live" ? "real" : "mock"} lines={modeLines(liveConfigured)} storageKey="p1az-mode" />
+      <ModeModal mode={modeInfo ? (mode === "live" ? "real" : "mock") : null} lines={modeLines(liveConfigured)} storageKey="p1az-mode" />
     </div>
   );
 }
