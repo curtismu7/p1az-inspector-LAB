@@ -22,7 +22,7 @@ Docker (OrbStack, never Docker Desktop): `docker compose up --build -d` (publish
 
 ## Rules that bite here
 
-- **Mock / Live toggle in the header on every page**, the mode shown (`Mode: mock|live`) and the banner saying the same mode, presenter mode (P / Esc) included. The mode lives in `App.jsx`; pages read it. Never a bare `MODE` env var (the shared settings file is read by every app); Live is refused until set up (server 400 `not_configured`, Send disabled).
+- **Mock / Live toggle in the header on every page**, the mode shown (`Mode: mock|live`) and the opening Real-or-mock modal (`web/src/mode-modal/`, shared, MOCK or REAL, once per mode per session) saying the same mode, presenter mode (P / Esc) included. The mode lives in `App.jsx`; pages read it. Never a bare `MODE` env var (the shared settings file is read by every app); Live is refused until set up (server 400 `not_configured`, Send disabled).
 - **Zero outbound by default (netguard).** `server/src/netguard.js` refuses every non-loopback socket, DNS lookup, fetch and UDP send. Live calls take a permit for each host they call, one at a time (PingOne token host, then API host, or the on-prem URL) (`permit(host)` -> `release()` in `live.js`). Mock never touches the network. Never add an outbound call that does not go through `live.js`.
 - **Secrets are write-only.** The worker client secret and tokens are never in a response, log line or error (`settings.js` publicView, `redact.js` scrub). Tokens in the UI are shown raw only when they are Mock-issued and labelled.
 - **Settings.** `~/Development/.env` (or `STANDALONE_ENV`) is READ ONLY and only `PINGONE_ENVIRONMENT_ID`, `PINGONE_REGION` and the worker client are taken from it, as `PINGONE_WORKER_CLIENT_ID` / `PINGONE_WORKER_CLIENT_SECRET` (what `scripts/pingone-setup.sh` writes; win) with the older `PINGONE_CLIENT_ID` / `PINGONE_CLIENT_SECRET` as a fallback (`util.parseEnv`, then picked; owner 2026-11-01). Admin credentials and vault passwords never go in it. Precedence: values saved on the Settings page win; the worker client is one unit (an own client ID or secret means both come from the own file, else both from the shared file). The app's own file is `<DATA_DIR>/settings.json` (default `~/.p1az-inspector`, 700/600). `~/.config/demo-kit/pingone.json` is superseded: not read, not written. Host runs only: the Docker form reads no host files (owner decision pending on mounting it). `settings.secrets()` also returns the base64 `clientId:secret` Basic form. A no-change Save pins nothing. Tests point `STANDALONE_ENV` at a temp file; never read the real one.
@@ -42,7 +42,7 @@ Docker (OrbStack, never Docker Desktop): `docker compose up --build -d` (publish
 - `server/test/doctor.test.js`: `demo-health/1`, doctor checks.
 - `server/test/diagrams.test.js`: diagram data valid, served by name, unknown / prototype names refused, invalid file refused at startup.
 - `server/test/reset.test.js`: Reset clears the log and keeps Settings.
-- `web/src/pages/__tests__/`: Console, Diagram (renders from fetched data), Settings, the header toggle and banner, Reset, presenter mode.
+- `web/src/pages/__tests__/`: Console, Diagram (renders from fetched data), Settings, the header toggle and the mode modal, Reset, presenter mode.
 - `scripts/repo.test.mjs`: README standard, CSS standard, CI, shelf entry and catalog id, talk-track drift, no k8s/MODE/EC keygen.
 - `scripts/content-pack.test.mjs`: the hub pack validates and is exactly what the build script generates.
 
